@@ -3,6 +3,7 @@ name: ci
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -52,7 +53,10 @@ jobs:
         id: meta                                     # een id, zodat de volgende step het resultaat kan gebruiken
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}   # "met de naam van je repository"
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}   
 
       - name: Bouw en publiceer
         uses: docker/build-push-action@v6
