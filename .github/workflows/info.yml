@@ -1,0 +1,22 @@
+name: Machine Info
+
+
+on: push
+
+
+jobs:
+  info:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Show hostname
+      run: hostname
+
+    - name: Show user
+      run: whoami
+
+    - name: Show system
+      run: cat /etc/os-release
+      
+    - name: Show files
+      run: ls -la
+
