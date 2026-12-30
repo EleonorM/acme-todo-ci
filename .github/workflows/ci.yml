@@ -28,3 +28,36 @@ jobs:
 
       - name: Voer de tests uit
         run: npm test
+
+
+  image:
+    needs: test                          # op welke job wacht je?
+    if: github.event_name == 'push'      # nooit bij een pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                   # welk recht heeft deze job nodig?
+    steps:
+      - name: Haal de code op
+        uses: actions/checkout@v4
+
+      - name: Meld aan bij ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}              # wie de workflow startte
+          password: ${{ secrets.GITHUB_TOKEN }}      # de sleutelbos van deze job
+
+      - name: Bepaal naam en tags
+        id: meta                                     # een id, zodat de volgende step het resultaat kan gebruiken
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}   # "met de naam van je repository"
+
+      - name: Bouw en publiceer
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true                                 # moet de image gepubliceerd worden?
+          tags: ${{ steps.meta.outputs.tags }}       # het etiket van de vorige step
+          labels: ${{ steps.meta.outputs.labels }}      
