@@ -17,10 +17,10 @@ jobs:
         node-version: [22, 24, 26]
     steps:
       - name: Haal de code op
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Installeer Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -30,48 +30,34 @@ jobs:
       - name: Voer de tests uit
         run: npm test
 
-
   image:
-    needs: test                          # op welke job wacht je?
-    if: github.event_name == 'push'      # nooit bij een pull request
+    needs: test
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.meta.outputs.version}}
+      tag: ${{ steps.meta.outputs.version }}
     permissions:
       contents: read
-      packages: write                   # welk recht heeft deze job nodig?
+      packages: write
     steps:
       - name: Haal de code op
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Meld aan bij ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
-          username: ${{ github.actor }}              # wie de workflow startte
-          password: ${{ secrets.GITHUB_TOKEN }}      # de sleutelbos van deze job
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Bepaal naam en tags
-        id: meta                                     # een id, zodat de volgende step het resultaat kan gebruiken
-        uses: docker/metadata-action@v5
+        id: meta
+        uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=ref,event=branch
-            type=semver,pattern={{version}}   
+            type=semver,pattern={{version}}
 
       - name: Bouw en publiceer
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true                                 # moet de image gepubliceerd worden?
-          tags: ${{ steps.meta.outputs.tags }}       # het etiket van de vorige step
-          labels: ${{ steps.meta.outputs.labels }}      
-
-  deploy:
-    needs: image                    # na welke job?
-    runs-on: ubuntu-latest
-    environment: productie              # welke environment?
-    steps:
-      - name: Toon de tag
-        run: echo "Ik zou nu image ${{ needs.image.outputs.tag }} uitrollen"        
+        uses: docker/build-push-action@10e
