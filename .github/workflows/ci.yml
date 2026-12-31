@@ -35,6 +35,8 @@ jobs:
     needs: test                          # op welke job wacht je?
     if: github.event_name == 'push'      # nooit bij een pull request
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.version}}
     permissions:
       contents: read
       packages: write                   # welk recht heeft deze job nodig?
@@ -65,3 +67,11 @@ jobs:
           push: true                                 # moet de image gepubliceerd worden?
           tags: ${{ steps.meta.outputs.tags }}       # het etiket van de vorige step
           labels: ${{ steps.meta.outputs.labels }}      
+
+  deploy:
+    needs: image                    # na welke job?
+    runs-on: ubuntu-latest
+    environment: productie              # welke environment?
+    steps:
+      - name: Toon de tag
+        run: echo "Ik zou nu image ${{ needs.image.outputs.tag }} uitrollen"        
